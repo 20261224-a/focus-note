@@ -571,6 +571,14 @@
         document.getElementById('timeout-msg').classList.add('hidden');
         
         startTimers();
+
+        // 👇 Navy Chatへ「勉強中」ステータスを送信
+        if (currentUser) {
+            updateDoc(doc(db, "chatApp_users", currentUser.email), {
+                isStudying: true,
+                studyUntil: sessionState.expectedEndWall // 終了予定時刻(ms)
+            }).catch(e => console.error("ステータス送信エラー:", e));
+        }
     });
 
     document.getElementById('cancel-prep-btn').addEventListener('click', () => {
@@ -803,6 +811,14 @@
         
         sessionState.active = false;
         localStorage.removeItem('focus_session');
+
+        // 👇 Navy Chatの「勉強中」ステータスを解除
+        if (currentUser) {
+            updateDoc(doc(db, "chatApp_users", currentUser.email), {
+                isStudying: false,
+                studyUntil: null
+            }).catch(e => console.error("ステータス解除エラー:", e));
+        }
 
         // モーダルと全画面を隠す
         document.getElementById('finish-modal').classList.add('hidden');
