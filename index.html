@@ -362,8 +362,9 @@
     onAuthStateChanged(auth, async (user) => {
         if (user) {
             currentUser = user;
-            await initUserData(user.email);
+            // 👇 データを読み込む前に、まずログイン画面を隠す
             els.authScreen.classList.add('hidden');
+            await initUserData(user.email);
             els.mainScreen.classList.remove('hidden');
             
             // リロード復帰のチェック
@@ -825,7 +826,11 @@
         document.getElementById('finish-modal-content').classList.replace('scale-100', 'scale-95');
         document.getElementById('finish-modal-content').classList.replace('opacity-100', 'opacity-0');
         els.focusScreen.classList.add('hidden');
-        els.mainScreen.classList.remove('hidden');
+        
+        // 👇 ログアウト時（force_logout）以外のみ、ホーム画面を表示する
+        if (reason !== 'force_logout') {
+            els.mainScreen.classList.remove('hidden');
+        }
 
         if (reason === 'failed_tab') alert("別タブ操作が検知されたため、今回の記録は無効になりました。");
         if (reason === 'failed_tab_twice') alert("2回別タブに離脱したため、記録は無効になりました。");
