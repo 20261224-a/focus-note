@@ -481,9 +481,10 @@
 
     // ユーザーデータの初期化・不足フィールドの追加・日時のリセット処理
     async function initUserData(email) {
+        // 👇 uRef を try の「外」で定義するように変更
+        const uRef = doc(db, "chatApp_users", email); 
         let snap;
         try {
-            const uRef = doc(db, "chatApp_users", email);
             snap = await getDoc(uRef);
         } catch (err) {
             if (err.code === 'resource-exhausted' || err.message?.includes('quota')) {
